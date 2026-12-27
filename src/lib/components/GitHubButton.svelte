@@ -1,5 +1,5 @@
 <a
-  class="github"
+  class="icon-btn github glass"
   href="https://github.com/axerioo"
   target="_blank"
   rel="noopener"
@@ -11,28 +11,15 @@
 
 <style>
   .github {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
+    width: calc(var(--control) + 6px);
+    height: calc(var(--control) + 6px);
     border-radius: var(--radius-full);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur));
-    box-shadow: var(--shadow-soft);
-    color: var(--text-on-gradient);
-    transition: background 0.2s var(--ease-out);
+    background: var(--glass-sheen), var(--glass-tint);
   }
 
-  .github:hover {
-    background: var(--glass-bg-hover);
-  }
-
-  @media (max-width: 480px) {
-    .github {
-      width: 36px;
-      height: 36px;
+  @media (hover: hover) {
+    .github:hover:not(:disabled) {
+      background: linear-gradient(var(--fill-2), var(--fill-2)), var(--glass-tint);
     }
   }
 </style>

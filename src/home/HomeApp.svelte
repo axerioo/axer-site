@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import GradientPage from '../lib/components/GradientPage.svelte'
 
-const GREETINGS = [
+  const GREETINGS = [
     'Hello',
     'Cześć',
     '你好',
@@ -87,11 +87,11 @@ const GREETINGS = [
     align-items: baseline;
     justify-content: center;
     margin: 0;
-    font-size: clamp(2.6rem, 11vw, 10rem);
+    font-size: clamp(2.4rem, min(11vw, 30vh), 10rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     text-align: center;
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.15);
+    text-shadow: var(--hero-shadow);
     min-height: 1.3em;
     user-select: none;
   }

@@ -1,54 +1,67 @@
-<nav class="footer">
-  <div class="links">
-    <a href="/">Home</a>
-    <span class="sep" aria-hidden="true">·</span>
-    <a href="/clock/">Clock</a>
-  </div>
+<script lang="ts">
+  const path = window.location.pathname
+  const current = (href: string) => (path === href ? 'page' : undefined)
+</script>
+
+<nav class="footer glass" aria-label="Site">
+  <a href="/" aria-current={current('/')}>Home</a>
+  <a href="/clock/" aria-current={current('/clock/')}>Clock</a>
 </nav>
 
 <style>
   .footer {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 10px 18px;
+    gap: 2px;
+    padding: 4px;
     border-radius: var(--radius-full);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur));
-    box-shadow: var(--shadow-soft);
-    color: var(--text-on-gradient);
-    font-size: 15px;
-    line-height: 1.2;
-  }
-
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .sep {
-    color: var(--text-on-gradient-dim);
-    user-select: none;
+    font-size: 14.5px;
+    font-weight: 550;
   }
 
   a {
-    text-decoration: none;
-    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--control) - 2px);
+    padding: 0 16px;
     border-radius: var(--radius-full);
-    transition: background 0.2s var(--ease-out);
+    text-decoration: none;
+    white-space: nowrap;
   }
 
-  a:hover {
-    background: var(--glass-bg-hover);
+  a[aria-current='page'] {
+    background: var(--fill-2);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      background: var(--fill-2);
+    }
   }
 
   @media (max-width: 480px) {
     .footer {
-      font-size: 13px;
-      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+
+    a {
+      padding: 0 12px;
+    }
+  }
+
+  @media (max-width: 350px) {
+    a {
+      padding: 0 9px;
+    }
+  }
+
+  @media (max-width: 319px) {
+    .footer {
+      font-size: 12.5px;
+    }
+
+    a {
+      padding: 0 6px;
     }
   }
 </style>

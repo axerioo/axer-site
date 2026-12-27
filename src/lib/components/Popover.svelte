@@ -1,79 +1,124 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { materialize } from '../motion'
+  import { openOverlay, portal } from '../overlays'
 
   let {
     label,
     icon,
     children,
+    width = 260,
   }: {
     label: string
     icon: Snippet
     children: Snippet
+    width?: number
   } = $props()
 
-  let open = $state(false)
-  let root: HTMLDivElement | undefined = $state()
+  const MARGIN = 12
+  const SHEET_BREAKPOINT = 560
 
-  const onWindowPointerDown = (event: PointerEvent) => {
-    if (open && root && !root.contains(event.target as Node)) open = false
+  let open = $state(false)
+  let trigger: HTMLButtonElement | undefined = $state()
+  let panel: HTMLElement | undefined = $state()
+  let sheet = $state(false)
+  let position = $state('')
+
+  const place = () => {
+    if (!open || !trigger) return
+    sheet = window.innerWidth <= SHEET_BREAKPOINT
+    if (sheet) {
+      position = ''
+      return
+    }
+    const anchor = trigger.getBoundingClientRect()
+    const viewport = document.documentElement.clientWidth
+    const top = anchor.bottom + MARGIN
+    const right = Math.min(Math.max(MARGIN, viewport - anchor.right), Math.max(MARGIN, viewport - width - MARGIN))
+    position = `top: ${top}px; right: ${right}px; width: ${width}px; max-height: ${window.innerHeight - top - MARGIN}px`
   }
 
-  const onWindowKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') open = false
+  const toggle = () => {
+    open = !open
+    place()
+  }
+
+  $effect(() => {
+    if (!open || !panel) return
+    const release = openOverlay({ node: panel, modal: false, close: () => (open = false) })
+    panel.focus({ preventScroll: true })
+    return release
+  })
+
+  const onWindowPointerDown = (event: PointerEvent) => {
+    const target = event.target as Node
+    if (open && !panel?.contains(target) && !trigger?.contains(target)) open = false
   }
 </script>
 
-<svelte:window onpointerdown={onWindowPointerDown} onkeydown={onWindowKeyDown} />
+<svelte:window onpointerdown={onWindowPointerDown} onresize={place} />
 
-<div class="popover" bind:this={root}>
-  <button class="trigger" title={label} aria-label={label} aria-expanded={open} onclick={() => (open = !open)}>
-    {@render icon()}
-  </button>
+<button
+  class="icon-btn"
+  title={label}
+  aria-label={label}
+  aria-haspopup="dialog"
+  aria-expanded={open}
+  bind:this={trigger}
+  onclick={toggle}
+>
+  {@render icon()}
+</button>
 
-  {#if open}
-    <div class="panel">
+{#if open}
+  <div
+    class="panel glass-lg"
+    class:sheet
+    style={position}
+    role="dialog"
+    aria-label={label}
+    tabindex="-1"
+    use:portal
+    bind:this={panel}
+    transition:materialize={sheet ? { y: 40 } : { y: -8, scale: 0.92 }}
+  >
+    <div class="scroll">
       {@render children()}
     </div>
-  {/if}
-</div>
+  </div>
+{/if}
 
 <style>
-  .popover {
-    position: relative;
+  .panel {
+    position: fixed;
+    z-index: 60;
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
+    transform-origin: top right;
   }
 
-  .trigger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--glass-border);
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur));
-    color: var(--text-on-gradient);
-    box-shadow: var(--shadow-soft);
-    transition: background 0.2s var(--ease-out);
+  .panel:focus {
+    outline: none;
   }
 
-  .trigger:hover {
-    background: var(--glass-bg-hover);
+  .panel.sheet {
+    left: calc(10px + var(--safe-left));
+    right: calc(10px + var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
+    max-height: 72dvh;
+    border-radius: 32px;
+    transform-origin: bottom;
   }
 
-  .panel {
-    position: absolute;
-    top: 48px;
-    right: 0;
-    padding: 10px;
-    border-radius: var(--radius-lg);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--glass-blur));
-    box-shadow: var(--shadow-soft);
-    z-index: 10;
+  .scroll {
+    min-height: 0;
+    padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+  }
+
+  .sheet .scroll {
+    padding: 18px;
   }
 </style>

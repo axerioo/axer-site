@@ -12,7 +12,7 @@
   const STORAGE_KEY = 'axer:clock'
 
   const settings = $state<ClockSettings>(
-    loadJson(localStorage, STORAGE_KEY, { hour12: false, showSeconds: true, showDate: true }),
+    { hour12: false, showSeconds: true, showDate: true, ...loadJson<Partial<ClockSettings>>(localStorage, STORAGE_KEY, {}) },
   )
 
   $effect(() => {
@@ -55,12 +55,11 @@
       year: 'numeric',
     }),
   )
-
 </script>
 
 <GradientPage>
   {#snippet controls()}
-    <Popover label="Clock settings">
+    <Popover label="Clock settings" width={250}>
       {#snippet icon()}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
@@ -106,91 +105,37 @@
 
   .time {
     margin: 0;
-    font-size: clamp(3.4rem, 15vw, 13rem);
+    font-size: clamp(2.6rem, min(15vw, 38vh), 13rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.15);
+    text-shadow: var(--hero-shadow);
   }
 
   .clock.with-seconds .time {
-    font-size: clamp(2.8rem, 12.5vw, 11rem);
+    font-size: clamp(2.2rem, min(12.5vw, 34vh), 11rem);
   }
 
   .period {
     margin-left: 0.18em;
     font-size: 0.32em;
     font-weight: 600;
-    color: var(--text-on-gradient-dim);
+    color: var(--text-2);
     vertical-align: baseline;
   }
 
   .date {
     margin: 0;
-    font-size: clamp(1rem, 2.6vw, 1.8rem);
-    font-weight: 500;
-    color: var(--text-on-gradient-dim);
+    font-size: clamp(1.17rem, min(2.6vw, 7vh), 1.8rem);
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-1);
     text-transform: capitalize;
   }
 
   .options {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    min-width: 180px;
-  }
-
-  .option {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 10px;
-    border-radius: var(--radius-md);
-    font-size: 14px;
-    color: var(--text-on-gradient);
-    cursor: pointer;
-    transition: background 0.15s var(--ease-out);
-  }
-
-  .option:hover {
-    background: var(--glass-bg);
-  }
-
-  .switch {
-    appearance: none;
-    -webkit-appearance: none;
-    position: relative;
-    width: 38px;
-    height: 22px;
-    flex-shrink: 0;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--glass-border);
-    background: var(--glass-bg);
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-  }
-
-  .switch::after {
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--text-on-gradient-dim);
-    transition: transform 0.18s var(--ease-out), background 0.15s;
-  }
-
-  .switch:checked {
-    background: var(--glass-bg-hover);
-    border-color: rgba(255, 255, 255, 0.4);
-  }
-
-  .switch:checked::after {
-    transform: translateX(16px);
-    background: #fff;
   }
 </style>

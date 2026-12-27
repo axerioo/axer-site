@@ -11,10 +11,15 @@ Demo: [axer.site](https://axer.site)
 
 ## Controls
 
-- `I` - toggle interface (projector mode); the cursor auto-hides after a moment.
-- `F` - toggle fullscreen.
+- `I` or the crossed-out eye - hide the interface (projector mode); the cursor auto-hides after a moment. `I`, `Esc` or a tap brings it back.
+- `F` or the corners button - toggle fullscreen. iPhones do not support it; add the page to the Home Screen instead.
 - `?` - button in the top-right lists these shortcuts.
-- `background picker` (top-right) - offers animated gradients, saved per browser.
+- `background picker` (top-right) - offers animated gradients or your own colors, saved per browser.
+
+## Interface
+
+- Design tokens and shared controls live in `src/styles/global.css`: `.glass` for bars, `.glass-lg` for popovers and dialogs, `.surface` for content. Glass is never nested in glass.
+- The background picker offers presets and a custom gradient (1-4 colors, angle, optional motion). Text and glass adapt to the chosen colors to stay readable.
 
 ## Tech stack
 
