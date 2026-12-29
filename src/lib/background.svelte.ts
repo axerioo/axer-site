@@ -111,6 +111,10 @@ export const background = {
     saveJson(localStorage, CUSTOM_KEY, custom)
     select(CUSTOM_ID)
   },
+  reset(): void {
+    select(DEFAULT_ID)
+    this.motion = true
+  },
   shuffle(): void {
     const hue = Math.floor(Math.random() * 360)
     const spread = 40 + Math.floor(Math.random() * 100)
@@ -130,9 +134,8 @@ export interface Adaptation {
 
 const INK: Rgb = [8, 11, 16]
 
-// Works out how much help the gradient needs for text to stay readable.
-// `dense` pages (the dashboard) put small colored text straight on the backdrop,
-// so they always stay dark; other pages flip to dark text on bright custom colors.
+// `dense` pages (the dashboard) put small colored text straight on the backdrop, so they always
+// stay dark. Other pages switch to dark text on bright custom colors.
 export const adaptTo = (gradient: Gradient, dense: boolean): Adaptation => {
   const colors = gradient.stops.map(([color]) => hexToRgb(color))
   const samples = [...colors]

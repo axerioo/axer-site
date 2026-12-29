@@ -3,17 +3,7 @@
   import { materialize } from '../motion'
   import { openOverlay, portal } from '../overlays'
 
-  let {
-    label,
-    icon,
-    children,
-    width = 260,
-  }: {
-    label: string
-    icon: Snippet
-    children: Snippet
-    width?: number
-  } = $props()
+  let { children, width = 280 }: { children: Snippet; width?: number } = $props()
 
   const MARGIN = 12
   const SHEET_BREAKPOINT = 560
@@ -60,14 +50,14 @@
 
 <button
   class="icon-btn"
-  title={label}
-  aria-label={label}
+  title="Help"
+  aria-label="Help"
   aria-haspopup="dialog"
   aria-expanded={open}
   bind:this={trigger}
   onclick={toggle}
 >
-  {@render icon()}
+  <span class="mark" aria-hidden="true">?</span>
 </button>
 
 {#if open}
@@ -76,7 +66,7 @@
     class:sheet
     style={position}
     role="dialog"
-    aria-label={label}
+    aria-label="Help"
     tabindex="-1"
     use:portal
     bind:this={panel}
@@ -89,6 +79,12 @@
 {/if}
 
 <style>
+  .mark {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
   .panel {
     position: fixed;
     z-index: 60;

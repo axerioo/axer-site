@@ -43,6 +43,7 @@
   .gradient {
     right: auto;
     width: 200%;
+    /* Stepped, because redrawing the glass blur on every frame is heavy on the GPU */
     animation: drift 30s steps(300) infinite alternate;
     will-change: transform;
   }

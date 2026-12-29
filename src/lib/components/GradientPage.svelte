@@ -1,27 +1,31 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { fullscreen, suggestHomeScreen } from '../fullscreen.svelte'
-  import { closeOverlays, modalOpen } from '../overlays'
+  import { fullscreen, showFullscreenButton } from '../fullscreen.svelte'
+  import { closeOverlays } from '../overlays'
+  import { shortcutKey } from '../shortcuts'
   import { zen } from '../zen.svelte'
   import Backdrop from './Backdrop.svelte'
-  import BackgroundPicker from './BackgroundPicker.svelte'
+  import BackgroundSettings from './BackgroundSettings.svelte'
+  import FullscreenButton from './FullscreenButton.svelte'
   import GitHubButton from './GitHubButton.svelte'
-  import Popover from './Popover.svelte'
+  import HelpPopover from './HelpPopover.svelte'
+  import Modal from './Modal.svelte'
   import SiteFooter from './SiteFooter.svelte'
 
   let {
     children,
-    controls,
+    settings,
   }: {
     children: Snippet
-    controls?: Snippet
+    settings?: Snippet
   } = $props()
+
+  let settingsOpen = $state(false)
 
   const HINT_MS = 3200
   const IDLE_MS = 2500
 
   let hintVisible = $state(false)
-  let hintTimeout: ReturnType<typeof setTimeout> | undefined
 
   let cursorIdle = $state(false)
   let idleTimeout: ReturnType<typeof setTimeout> | undefined
@@ -31,7 +35,7 @@
 
   const toggleZen = () => {
     closeOverlays()
-    // The click that hides the interface must not bring it back
+    // Keyboard clicks have no pointerdown, so the flag may still be set from an earlier tap
     zenAtPointerDown = false
     zen.toggle()
   }
@@ -39,7 +43,7 @@
   $effect(() => {
     if (!zen.active) return
     hintVisible = true
-    hintTimeout = setTimeout(() => (hintVisible = false), HINT_MS)
+    const hintTimeout = setTimeout(() => (hintVisible = false), HINT_MS)
     return () => {
       clearTimeout(hintTimeout)
       clearTimeout(idleTimeout)
@@ -49,9 +53,7 @@
   })
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || modalOpen()) return
-    if ((event.target as HTMLElement).closest('input:not([type="checkbox"]), select, textarea')) return
-    const key = event.key.toLowerCase()
+    const key = shortcutKey(event)
     if (key === 'i') toggleZen()
     else if (key === 'f') void fullscreen.toggle()
     else if (key === 'escape') zen.exit()
@@ -68,8 +70,7 @@
     zenAtPointerDown = zen.active
   }
 
-  // A tap anywhere brings the interface back. Uses click rather than pointerup so the
-  // tap cannot land on a control that just reappeared, and skips the tap that hid it.
+  // Not on pointerup: the click that follows could land on a control that just reappeared
   const onClick = () => {
     if (touch && zenAtPointerDown) zen.exit()
   }
@@ -84,45 +85,41 @@
 
 <Backdrop clear={zen.active} />
 
+<Modal open={settingsOpen} onclose={() => (settingsOpen = false)} label="Settings">
+  {@render settings?.()}
+  <section class="settings-group">
+    <h3>Background</h3>
+    <BackgroundSettings />
+  </section>
+</Modal>
+
 <div class="page" class:zen={zen.active} class:cursor-hidden={zen.active && cursorIdle}>
   <div class="chrome top-bar" inert={zen.active}>
     <div class="toolbar glass">
-      {@render controls?.()}
+      <HelpPopover>
+        <div class="help">
+          <div class="keys">
+            <div class="option"><span>Hide interface</span><kbd>I</kbd></div>
+            {#if fullscreen.supported}
+              <div class="option"><span>Fullscreen</span><kbd>F</kbd></div>
+            {/if}
+          </div>
+          <p class="touch">Tap the crossed-out eye to hide the interface, then tap anywhere to bring it back.</p>
+        </div>
+      </HelpPopover>
+      <button class="icon-btn" title="Settings" aria-label="Settings" onclick={() => (settingsOpen = true)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
       <button class="icon-btn" title="Hide interface (I)" aria-label="Hide interface" onclick={toggleZen}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>
         </svg>
       </button>
-      {#if fullscreen.supported}
-        <button
-          class="icon-btn"
-          title="{fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'} (F)"
-          aria-label={fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}
-          onclick={() => fullscreen.toggle()}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            {#if fullscreen.active}
-              <path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>
-            {:else}
-              <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
-            {/if}
-          </svg>
-        </button>
-      {/if}
-      <BackgroundPicker />
-      <Popover label="Help" width={280}>
-        {#snippet icon()}<span class="help-icon" aria-hidden="true">?</span>{/snippet}
-        <div class="help">
-          <div class="option"><span>Hide interface</span><kbd>I</kbd></div>
-          {#if fullscreen.supported}
-            <div class="option"><span>Fullscreen</span><kbd>F</kbd></div>
-          {/if}
-          <p>On a touchscreen, use the buttons in the toolbar and tap anywhere to bring the interface back.</p>
-          {#if suggestHomeScreen}
-            <p>iPhone browsers have no fullscreen. Use Share → Add to Home Screen to open this page without the browser bars.</p>
-          {/if}
-        </div>
-      </Popover>
+      {#if showFullscreenButton}<FullscreenButton />{/if}
     </div>
   </div>
 
@@ -212,12 +209,6 @@
     right: calc(var(--edge) + var(--safe-right));
   }
 
-  .help-icon {
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1;
-  }
-
   .help p {
     margin: 6px 0 0;
     font-size: 13px;
@@ -232,6 +223,20 @@
     right: 0;
     width: max-content;
     margin: 0 auto;
+  }
+
+  .help .touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .help .keys {
+      display: none;
+    }
+
+    .help .touch {
+      display: block;
+    }
   }
 
   .hint {

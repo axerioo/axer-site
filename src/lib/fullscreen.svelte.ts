@@ -36,5 +36,7 @@ export const fullscreen = {
   },
 }
 
-export const suggestHomeScreen =
+const needsHomeScreen =
   !fullscreen.supported && /iPhone|iPod/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches
+
+export const showFullscreenButton = fullscreen.supported || needsHomeScreen

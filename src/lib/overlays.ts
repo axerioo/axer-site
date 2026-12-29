@@ -25,7 +25,6 @@ window.addEventListener('keydown', (event) => {
 
 export const openOverlay = (overlay: Overlay): (() => void) => {
   const previous = document.activeElement
-  if (!overlay.modal) stack.forEach((other) => !other.modal && other.close())
   stack.push(overlay)
   syncInert()
 

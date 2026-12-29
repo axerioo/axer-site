@@ -13,13 +13,5 @@
   .github {
     width: calc(var(--control) + 6px);
     height: calc(var(--control) + 6px);
-    border-radius: var(--radius-full);
-    background: var(--glass-sheen), var(--glass-tint);
-  }
-
-  @media (hover: hover) {
-    .github:hover:not(:disabled) {
-      background: linear-gradient(var(--fill-2), var(--fill-2)), var(--glass-tint);
-    }
   }
 </style>

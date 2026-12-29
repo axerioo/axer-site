@@ -76,8 +76,8 @@
 </script>
 
 <GradientPage>
-  <h1 class="greeting">
-    <span class="text">{text}</span><span class="caret" aria-hidden="true"></span>
+  <h1 class="greeting" dir="auto">
+    <span>{text}</span><span class="caret" aria-hidden="true"></span>
   </h1>
 </GradientPage>
 
@@ -100,7 +100,7 @@
     width: 0.06em;
     min-width: 3px;
     height: 0.95em;
-    margin-left: 0.08em;
+    margin-inline-start: 0.08em;
     border-radius: 2px;
     background: currentColor;
     align-self: center;

@@ -3,18 +3,13 @@
   const current = (href: string) => (path === href ? 'page' : undefined)
 </script>
 
-<nav class="footer glass" aria-label="Site">
+<nav class="toolbar footer glass" aria-label="Site">
   <a href="/" aria-current={current('/')}>Home</a>
   <a href="/clock/" aria-current={current('/clock/')}>Clock</a>
 </nav>
 
 <style>
   .footer {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding: 4px;
-    border-radius: var(--radius-full);
     font-size: 14.5px;
     font-weight: 550;
   }

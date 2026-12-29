@@ -1,6 +1,5 @@
 <script lang="ts">
   import GradientPage from '../lib/components/GradientPage.svelte'
-  import Popover from '../lib/components/Popover.svelte'
   import { loadJson, saveJson } from '../lib/storage'
 
   interface ClockSettings {
@@ -11,17 +10,11 @@
 
   const STORAGE_KEY = 'axer:clock'
 
-  const settings = $state<ClockSettings>(
+  const options = $state<ClockSettings>(
     { hour12: false, showSeconds: true, showDate: true, ...loadJson<Partial<ClockSettings>>(localStorage, STORAGE_KEY, {}) },
   )
 
-  $effect(() => {
-    saveJson(localStorage, STORAGE_KEY, {
-      hour12: settings.hour12,
-      showSeconds: settings.showSeconds,
-      showDate: settings.showDate,
-    })
-  })
+  $effect(() => saveJson(localStorage, STORAGE_KEY, options))
 
   let now = $state(new Date())
 
@@ -34,8 +27,8 @@
     const parts = new Intl.DateTimeFormat(undefined, {
       hour: '2-digit',
       minute: '2-digit',
-      second: settings.showSeconds ? '2-digit' : undefined,
-      hour12: settings.hour12,
+      second: options.showSeconds ? '2-digit' : undefined,
+      hour12: options.hour12,
     }).formatToParts(now)
 
     let time = ''
@@ -58,37 +51,29 @@
 </script>
 
 <GradientPage>
-  {#snippet controls()}
-    <Popover label="Clock settings" width={250}>
-      {#snippet icon()}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
-      {/snippet}
-
-      <div class="options">
-        <label class="option">
-          <span>12-hour format</span>
-          <input class="switch" type="checkbox" bind:checked={settings.hour12} />
-        </label>
-        <label class="option">
-          <span>Show seconds</span>
-          <input class="switch" type="checkbox" bind:checked={settings.showSeconds} />
-        </label>
-        <label class="option">
-          <span>Show date</span>
-          <input class="switch" type="checkbox" bind:checked={settings.showDate} />
-        </label>
-      </div>
-    </Popover>
+  {#snippet settings()}
+    <section class="settings-group">
+      <h3>Clock</h3>
+      <label class="option">
+        <span>12-hour format</span>
+        <input class="switch" type="checkbox" bind:checked={options.hour12} />
+      </label>
+      <label class="option">
+        <span>Show seconds</span>
+        <input class="switch" type="checkbox" bind:checked={options.showSeconds} />
+      </label>
+      <label class="option">
+        <span>Show date</span>
+        <input class="switch" type="checkbox" bind:checked={options.showDate} />
+      </label>
+    </section>
   {/snippet}
 
-  <div class="clock" class:with-seconds={settings.showSeconds}>
+  <div class="clock" class:with-seconds={options.showSeconds}>
     <h1 class="time">
       {timeParts.time}{#if timeParts.dayPeriod}<span class="period">{timeParts.dayPeriod}</span>{/if}
     </h1>
-    {#if settings.showDate}
+    {#if options.showDate}
       <p class="date">{dateText}</p>
     {/if}
   </div>
@@ -122,7 +107,6 @@
     font-size: 0.32em;
     font-weight: 600;
     color: var(--text-2);
-    vertical-align: baseline;
   }
 
   .date {
@@ -131,11 +115,9 @@
     text-align: center;
     font-weight: 700;
     color: var(--text-1);
-    text-transform: capitalize;
   }
 
-  .options {
-    display: flex;
-    flex-direction: column;
+  .date::first-letter {
+    text-transform: uppercase;
   }
 </style>
